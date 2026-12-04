@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><title>Watchstreak · Twitch Video</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050307;color:white;font:14px system-ui,sans-serif}
+#video{position:fixed;inset:0;width:100%;height:100%}iframe{display:block;width:100%;height:100%;border:0}
+#error{display:none;margin:30vh 20px;text-align:center;color:#e8caff}
+</style></head>
+<body><main id="video" aria-label="Twitch Livestream"></main><p id="error">Kein gültiger Twitch-Kanal angegeben.</p>
+<script>
+'use strict';
+// Öffentliche statische Seite: enthält weder Twitch-Tokens noch Watchstreak-Daten.
+const channel=(new URLSearchParams(location.search).get('channel')||'').trim().toLowerCase();
+if(/^[a-z0-9_]{1,25}$/.test(channel)){
+ const p=new URL('https://player.twitch.tv/');
+ p.searchParams.set('channel',channel);
+ p.searchParams.set('parent',location.hostname); // MUSS die echte HTTPS-Hostdomain sein.
+ p.searchParams.set('autoplay','false');
+ p.searchParams.set('muted','false');
+ const frame=document.createElement('iframe');
+ frame.src=p.toString();frame.title='Twitch Livestream '+channel;
+ frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ document.getElementById('video').append(frame);
+}else{
+ document.getElementById('video').hidden=true;
+ document.getElementById('error').style.display='block';
+}
+</script></body></html>
